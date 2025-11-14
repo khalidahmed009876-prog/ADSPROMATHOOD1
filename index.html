@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>𝗔𝗗𝗦 𝗣𝗥𝗢 𝗠𝗔𝗧𝗢𝗢𝗗</title>
+    <style>
+        /* CSS styles remain the same as the previous version for design consistency */
+        :root {
+            --bg-color: #000000;      
+            --primary-color: #00FF00;  
+            --panel-bg: #111111;      
+            --input-bg: #222222;      
+            --text-color: #00FF00;    
+            /* UPDATED COLORS FOR ACTION BUTTONS */
+            --copy-btn-color: #008800; /* Darker Green for Copy */
+            --export-btn-color: #004488; /* Blue for Export */
+            --clear-btn-color: #880000; /* Red for Clear */
+        }
+        body {
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            font-family: 'Consolas', 'Courier New', monospace;
+            margin: 0;
+            padding: 30px;
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+        }
+        .main-header {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            width: 100%;
+            max-width: 1200px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 15px; 
+        }
+        
+        .header-logo {
+            font-size: 40px; 
+            line-height: 1; 
+            color: var(--primary-color); 
+            text-shadow: 0 0 15px var(--primary-color);
+        }
+
+        .main-content {
+            display: flex;
+            max-width: 1200px;
+            width: 100%;
+            gap: 40px;
+        }
+        .left-panel {
+            flex: 1;
+            display: flex; /* Added for message alignment */
+            flex-direction: column; /* Added for message alignment */
+        }
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column; 
+            gap: 20px;
+        }
+        .section {
+            background-color: var(--panel-bg);
+            padding: 20px;
+            border-radius: 4px;
+            border: 1px solid var(--primary-color);
+            margin-bottom: 0;
+        }
+        .form-section {
+            /* flex-grow: 1; Added if necessary, but keep original for design consistency */
+        }
+        
+        /* --- CARD PREVIEW STYLES (No change here) --- */
+        .card-preview {
+            height: 250px; 
+            box-shadow: 0 0 25px var(--primary-color);
+            position: relative; 
+            overflow: hidden; 
+            background-color: #004400; 
+            border-radius: 12px; 
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white !important; 
+            transition: background-image 0.5s ease;
+        }
+
+        .card-preview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2)); 
+            z-index: 1;
+        }
+        .card-preview .card-element {
+            position: relative;
+            z-index: 2;
+        }
+        
+        #card-type-display {
+            font-size: 36px; 
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 0 10px #000;
+            margin-bottom: 10px;
+            align-self: flex-start;
+        }
+        
+        #card-number-display {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #FFFFFF;
+            margin-top: 20px; 
+            text-shadow: 1px 1px 2px #000;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            color: #E0E0E0;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .card-footer p {
+            margin: 0;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        #preview_cvv_container {
+            position: relative;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        #preview_cvv_container small {
+            margin-bottom: 2px;
+        }
+
+        #preview_cvv_icon {
+            font-size: 20px;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 5px #000;
+        }
+        /* --- END CARD PREVIEW STYLES --- */
+
+
+        .generated-cards-list-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .generated-cards-list-inner {
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+        .header h1 {
+            color: var(--primary-color);  
+            margin-bottom: 5px;
+            font-size: 24px;
+            text-shadow: 0 0 5px var(--primary-color);
+        }
+        .header p {
+            color: #ccc;
+            margin-top: 0;
+            font-size: 14px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--primary-color);
+            border-radius: 2px;
+            background-color: var(--input-bg);
+            color: var(--primary-color);
+            box-sizing: border-box;
+            box-shadow: inset 0 0 5px var(--primary-color);
+        }
+        /* ... (other input styles are unchanged) ... */
+        
+        button.generate-btn {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--primary-color);
+            border-radius: 4px;
+            background-color: #004400;
+            color: var(--primary-color);
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+        button.generate-btn:hover {
+            background-color: #006600;
+            box-shadow: 0 0 15px var(--primary-color);
+        }
+        
+        .generated-cards-list li {
+            /* ... (unchanged) ... */
+            border-left: 5px solid var(--primary-color);
+            cursor: pointer;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+        
+        .action-btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding-top: 10px;
+            border-top: 1px solid var(--primary-color);
+            margin-top: auto;
+        }
+        
+        /* UPDATED ACTION BUTTON STYLES FOR GREEN THEME */
+        .action-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            color: var(--bg-color); /* Black text on color buttons */
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            box-shadow: 0 0 5px var(--primary-color); /* subtle green shadow */
+        }
+        
+        /* Specific button colors */
+        #copy-all-btn {
+            background-color: var(--copy-btn-color);
+            color: #FFFFFF; /* White text for copy button */
+        }
+        #export-btn {
+            background-color: var(--export-btn-color);
+            color: #FFFFFF; /* White text for export button */
+        }
+        #clear-btn {
+            background-color: var(--clear-btn-color);
+            color: #FFFFFF; /* White text for clear button */
+        }
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+        
+        /* --- NEW SUCCESS MESSAGE DISPLAY STYLES --- */
+        #success-message-display {
+            background-color: var(--input-bg);
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 40px;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.4);
+            overflow: hidden; /* Hide overflow for the typing effect */
+        }
+
+        #success-message-display p {
+            margin: 0;
+            white-space: nowrap; /* Keep text on a single line */
+            overflow: hidden; /* Hide the text initially */
+            color: var(--primary-color);
+            font-weight: bold;
+            display: inline-block;
+            padding-right: 5px; /* Space for the blinking cursor */
+        }
+
+        /* Blinking cursor effect (using the pipe | character for simplicity) */
+        #success-message-display p::after {
+            content: '|';
+            animation: blink 0.7s infinite;
+            color: var(--primary-color);
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Typing effect (Length of the text / Speed) - managed by JS */
+        .typing-animation {
+            /* This class will be added by JS to start the animation */
+            animation: typing 3s steps(40, end); /* 40 steps is roughly the character count */
+            width: 100%;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="copy-notification" style="position: fixed; top: 10px; right: 10px; background: var(--primary-color); color: var(--bg-color); padding: 10px 20px; border-radius: 4px; z-index: 1000; display: none;">Copied!</div>
+    
+    <a href="https://yourwebsite.com/learning-dev" target="_blank" class="ad-link" style="color: #666; text-decoration: none; margin-bottom: 15px;">
+        Learning HTML / CSS? Check out our complete web development roadmap
+        <span style="font-size: 18px;">↗️</span>
+    </a>
+
+    <div class="main-header">
+        <span class="header-logo">⚙️</span> 𝗔𝗗𝗦 𝗣𝗥𝗥𝗢 𝗠𝗔𝗧𝗢𝗢𝗗
+    </div>
+
+    <div class="main-content">
+        <div class="left-panel">
+            <div class="section form-section">
+                <div class="header">
+                    <p>𝗔𝗗𝗦 𝗣𝗥𝗢 CARD GENERATOR</p>
+                </div>
+                
+                <div class="input-group">
+                    <label for="bin">BIN (First 6-8 Digits)</label>
+                    <input type="text" id="bin" value="5598880302XXXXXX" required>
+                </div>
+                
+                <div class="checkbox-group">
+                    <label><input type="checkbox" checked> N/A</label>
+                    <label><input type="checkbox"> N/A</label>
+                    <label><input type="checkbox" checked> N/A (N/A)</label>
+                </div>
+
+                <div class="input-group">
+                    <label>Expiry Date & CVV</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="check_mm_yy" checked> MM / YY</label>
+                        <label><input type="checkbox" id="check_cvv" checked> CVV</label>
+                    </div>
+                </div>
+                
+                <div class="input-group expiry-inputs">
+                    <input type="text" id="input_month" placeholder="MM (Optional)" maxlength="2">
+                    <input type="text" id="input_year" placeholder="YY (Optional)" maxlength="2">
+                    <input type="text" id="input_cvv" placeholder="CVV (Optional)" maxlength="4">
+                </div>
+                
+                <div class="input-group" style="display: flex; gap: 20px;">
+                    <div style="flex: 1;">
+                        <label for="quantity">Quantity</label>
+                        <input type="number" id="quantity" value="1000" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="format">Format</label>
+                        <input type="text" id="format" value="CARD|MM|YY|CVV"> 
+                    </div>
+                </div>
+
+                <button class="generate-btn" id="generate-button">
+                    <span style="margin-right: 10px;">⚙️</span> Generate Cards
+                </button>
+            </div>
+            
+            <div id="success-message-display" style="display: none;">
+                <p id="typing-text"></p>
+            </div>
+
+        </div>
+
+        <div class="right-panel">
+            <div class="section card-preview" id="card-preview">
+                
+                <div id="card-type-display" class="card-element">MASTER CARD</div>
+                
+                <div id="card-preview-details" class="card-element">
+                    <div style="color: #E0E0E0; font-size: 14px;">CARD NUMBER</div>
+                    <p id="card-number-display">5598 88** **** ****</p> 
+                </div>
+                
+                <div class="card-footer card-element">
+                    <div>
+                        <small style="color: #aaa; display: block;">Card Holder</small>
+                        <p>ADS PRO MATOOD</p>
+                    </div>
+                    <div>
+                        <small style="color: #aaa; display: block;">Expires</small>
+                        <p id="preview_expiry">MM/YY</p>
+                    </div>
+                    
+                    <div id="preview_cvv_container">
+                        <small style="color: #aaa;">CVV</small>
+                        <p id="preview_cvv">XXX</p>
+                    </div>
+                </div>
+                
+                <p id="preview-message" class="card-element" style="text-align: center; margin: auto; color: #E0E0E0; display: none;">Click 'Generate Cards' to see the demo output.</p>
+            </div>
+
+            <div class="section generated-cards-list-container">
+                <div class="generated-cards-list">
+                    <h2>Generated Cards</h2>
+                    <div class="generated-cards-list-inner">
+                        <ul id="card-results">
+                            
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="action-btn-group">
+                    <button id="copy-all-btn" class="action-btn">Copy</button>
+                    <button id="export-btn" class="action-btn">Export</button>
+                    <button id="clear-btn" class="action-btn">Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Public Logo and Background URLs
+        const VISA_BACKGROUND = 'linear-gradient(135deg, #1A1A1A, #004080)'; // Deep Blue/Black for Visa feel
+        const MASTER_BACKGROUND = 'linear-gradient(135deg, #FF5F00, #EB001B)'; // Red/Orange for Mastercard feel
+        const AMEX_BACKGROUND = 'linear-gradient(135deg, #007BC1, #003366)'; // Blue shades for Amex feel
+        const DISCOVER_BACKGROUND = 'linear-gradient(135deg, #F9A825, #FFD700)'; // Yellow/Gold for Discover feel
+        const DEFAULT_BACKGROUND = 'linear-gradient(135deg, #333333, #000000)';
+
+        // CARD NAME CONSTANTS
+        const AMEX_NAME = 'AMERICAN EXPRESS';
+        const VISA_NAME = 'VISA';
+        const MASTER_NAME = 'MASTER CARD';
+        const DISCOVER_NAME = 'DISCOVER';
+        const DEFAULT_NAME = 'ADS PRO CARD';
+
+        // LIST LOGO CONSTANTS (Used in the generated card list)
+        const AMEX_LOGO_LIST = 'AMEX 💳';
+        const VISA_LOGO_LIST = 'VISA 🌐';
+        const MASTER_LOGO_LIST = 'MASTER Ⓜ️';
+        const DISCOVER_LOGO_LIST = 'DISCOVER 🌟';
+        const DEFAULT_LOGO_LIST = 'CARD 🎴';
+
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const notification = document.getElementById('copy-notification');
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 700);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('Copy failed: See console for details.');
+            });
+        }
+
+        function getCardInfo(cardNumber) {
+            if (cardNumber.startsWith('4')) return { name: VISA_NAME, logoList: VISA_LOGO_LIST, cvvLength: 3, cardNumFormat: 16, background: VISA_BACKGROUND };
+            if (cardNumber.startsWith('5')) return { name: MASTER_NAME, logoList: MASTER_LOGO_LIST, cvvLength: 3, cardNumFormat: 16, background: MASTER_BACKGROUND };
+            if (cardNumber.startsWith('34') || cardNumber.startsWith('37')) return { name: AMEX_NAME, logoList: AMEX_LOGO_LIST, cvvLength: 4, cardNumFormat: 15, background: AMEX_BACKGROUND }; 
+            if (cardNumber.startsWith('6')) return { name: DISCOVER_NAME, logoList: DISCOVER_LOGO_LIST, cvvLength: 3, cardNumFormat: 16, background: DISCOVER_BACKGROUND };
+            return { name: DEFAULT_NAME, logoList: DEFAULT_LOGO_LIST, cvvLength: 3, cardNumFormat: 16, background: DEFAULT_BACKGROUND };
+        }
+
+        function generateRandomNumber(length) {
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += Math.floor(Math.random() * 10);
+            }
+            return result;
+        }
+
+        function formatCardNumberForPreview(bin, formatLength) {
+            let formatted = bin.replace(/ /g, ''); // Remove spaces
+            const remaining = formatLength - formatted.length;
+            const asterisks = '*'.repeat(remaining);
+            let temp = formatted + asterisks;
+
+            // Apply standard card number formatting (4-4-4-4 or 4-6-5 for Amex)
+            if (formatLength === 16) { 
+                return temp.substring(0, 4) + ' ' + temp.substring(4, 8) + ' ' + temp.substring(8, 12) + ' ' + temp.substring(12, 16);
+            } else if (formatLength === 15) { // Amex (4-6-5)
+                return temp.substring(0, 4) + ' ' + temp.substring(4, 10) + ' ' + temp.substring(10, 15);
+            }
+            return temp;
+        }
+
+
+        function copyAllCards() {
+            const cardListItems = document.querySelectorAll('#card-results li');
+            if (cardListItems.length === 0) {
+                alert('No cards to copy!');
+                return;
+            }
+
+            let allCards = '';
+            cardListItems.forEach(li => {
+                // Use the new data attribute for reliable copy
+                const cardTextElement = li.querySelector('span[data-card-data]');
+                if (cardTextElement) {
+                    allCards += cardTextElement.getAttribute('data-card-data') + '\n';
+                } else {
+                    // Fallback to visible text if data attribute is missing
+                    allCards += li.querySelector('span:last-child').textContent.trim() + '\n';
+                }
+            });
+
+            copyToClipboard(allCards.trim());
+        }
+
+        // --- NEW TYPING ANIMATION FUNCTION ---
+        function startTypingMessage(message, duration = 3000) {
+            const displayDiv = document.getElementById('success-message-display');
+            const typingP = document.getElementById('typing-text');
+            
+            // Show the container
+            displayDiv.style.display = 'block';
+            typingP.textContent = '';
+            typingP.classList.remove('typing-animation'); // Reset animation
+
+            // Set the full text content immediately for the CSS animation to work on width
+            typingP.textContent = message;
+
+            // Apply the CSS animation class to start the typing effect (width transition)
+            // Timeout is used to ensure the element is displayed before applying the animation class
+            setTimeout(() => {
+                typingP.style.width = '0'; // Start at 0 width
+                typingP.style.animation = `typing ${duration / 1000}s steps(${message.length}, end) forwards`;
+                
+                // Hide after animation finishes (or some time later)
+                setTimeout(() => {
+                    typingP.style.animation = 'none'; // Stop the typing animation
+                    // You can add a short pause here before hiding the entire box
+                    setTimeout(() => {
+                        // displayDiv.style.display = 'none'; // Optional: keep visible until next generate/clear
+                    }, 1000);
+                }, duration);
+            }, 50);
+
+        }
+        // --- END TYPING ANIMATION FUNCTION ---
+
+
+        // Event Listeners for the buttons
+        document.getElementById('copy-all-btn').addEventListener('click', copyAllCards);
+
+        document.getElementById('clear-btn').addEventListener('click', function() {
+            document.getElementById('card-results').innerHTML = '';
+            
+            // Resetting preview to default
+            document.getElementById('card-number-display').textContent = '5598 88** **** ****';
+            document.getElementById('preview_expiry').textContent = 'MM/YY';
+            document.getElementById('preview_cvv').textContent = 'XXX';
+            document.getElementById('card-type-display').textContent = MASTER_NAME; // Default name
+            document.getElementById('card-preview').style.background = MASTER_BACKGROUND; 
+            
+            // Show/Hide elements as needed
+            document.getElementById('card-preview-details').style.display = 'block';
+            document.querySelector('.card-footer').style.display = 'flex';
+            document.getElementById('card-type-display').style.display = 'block';
+            document.getElementById('preview-message').style.display = 'none';
+            
+            // NEW: Clear the success message display area
+            document.getElementById('success-message-display').style.display = 'none';
+            document.getElementById('typing-text').textContent = '';
+
+            alert('Generated cards list cleared!');
+        });
+
+        document.getElementById('export-btn').addEventListener('click', function() {
+            alert('Export function is a demo feature.');
+        });
+        
+        // Initial setup for preview on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const binInput = document.getElementById('bin').value.replace(/[^0-9]/g, '').trim();
+            const cardInfo = getCardInfo(binInput);
+            document.getElementById('card-type-display').textContent = cardInfo.name;
+            document.getElementById('card-preview').style.background = cardInfo.background;
+        });
+
+        document.getElementById('generate-button').addEventListener('click', function() {
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            const binInput = document.getElementById('bin').value.replace(/[^0-9]/g, '').trim(); 
+            const cardResults = document.getElementById('card-results');
+            const formatInput = document.getElementById('format').value.toUpperCase();
+            
+            const customMonth = document.getElementById('input_month').value.replace(/[^0-9]/g, '').trim();
+            const customYear = document.getElementById('input_year').value.replace(/[^0-9]/g, '').trim();
+            const customCvv = document.getElementById('input_cvv').value.replace(/[^0-9]/g, '').trim();
+
+            let baseBin = binInput;
+            if (baseBin.length < 6) baseBin = '559888'; // Defaulting to the input default if too short
+            
+            const cardInfo = getCardInfo(baseBin);
+            
+            // --- Update Card Preview (Virtual Card Style) ---
+            const cardPreviewElement = document.getElementById('card-preview');
+            cardPreviewElement.style.background = cardInfo.background; 
+            
+            // Update Large Card Type Display
+            document.getElementById('card-type-display').textContent = cardInfo.name; 
+
+            // Update Card Preview Details
+            const previewCardNum = formatCardNumberForPreview(baseBin, cardInfo.cardNumFormat);
+            document.getElementById('card-number-display').textContent = previewCardNum;
+
+            const expiryPreview = (customMonth.padStart(2, '0') || 'MM') + '/' + (customYear.padStart(2, '0') || 'YY');
+            document.getElementById('preview_expiry').textContent = expiryPreview;
+
+            document.getElementById('preview_cvv').textContent = customCvv || 'X'.repeat(cardInfo.cvvLength);
+
+            // --- Display Results ---
+            const previewMessage = document.getElementById('preview-message');
+            const cardDetails = document.getElementById('card-preview-details');
+            const cardFooter = document.querySelector('.card-footer');
+            
+            cardDetails.style.display = 'block';
+            cardFooter.style.display = 'flex';
+            document.getElementById('card-type-display').style.display = 'block';
+            previewMessage.style.display = 'none';
+            cardResults.style.display = 'block';
+            cardResults.innerHTML = ''; 
+
+            const maxDemoCount = 1000; 
+            const cardsToShow = Math.min(quantity, maxDemoCount);
+
+            // NEW: Start the success message animation
+            const successMessage = `[SYSTEM] Generating ${cardsToShow} cards for BIN ${baseBin}... Success!`;
+            startTypingMessage(successMessage, 3500); // 3.5 seconds typing duration
+
+            for (let i = 0; i < cardsToShow; i++) {
+                // 1. Generate full card number
+                let tempCardNum = baseBin;
+                const remainingLength = cardInfo.cardNumFormat - baseBin.length;
+                
+                // Simplified generation logic for demo
+                if (remainingLength > 0) {
+                    tempCardNum += generateRandomNumber(remainingLength - 1) + (i % 9); 
+                }
+                
+                // 2. Generate expiry and CVV 
+                let month;
+                if (customMonth.length > 0) {
+                    month = customMonth.padStart(2, '0');
+                } else {
+                    month = String((i % 12) + 1).padStart(2, '0'); 
+                }
+
+                let year;
+                if (customYear.length > 0) {
+                    year = customYear.padStart(2, '0');
+                } else {
+                    year = String((25 + i % 10)).padStart(2, '0'); 
+                }
+                
+                let cvv = customCvv || generateRandomNumber(cardInfo.cvvLength);
+
+                // 3. Apply the custom format
+                let finalCardOutput = formatInput.replace(/CARD/g, tempCardNum);
+                finalCardOutput = finalCardOutput.replace(/MM/g, month);
+                finalCardOutput = finalCardOutput.replace(/YY/g, year);
+                finalCardOutput = finalCardOutput.replace(/CVV/g, cvv);
+                finalCardOutput = finalCardOutput.replace(/CVC/g, cvv);
+
+                // 4. Create list item
+                const li = document.createElement('li');
+                li.classList.add('copy-item');
+                
+                // *** MODIFIED LOGIC HERE TO ENSURE RELIABLE COPYING ***
+                // Store the card data in a data attribute for clean retrieval
+                li.innerHTML = `<span class="card-logo">${cardInfo.logoList}</span><span data-card-data="${finalCardOutput}">${finalCardOutput}</span>`;
+                
+                li.addEventListener('click', function() {
+                    // Get the full card data directly from the list item's span's data attribute
+                    const cardTextElement = li.querySelector('span[data-card-data]');
+                    if (cardTextElement) {
+                        copyToClipboard(cardTextElement.getAttribute('data-card-data'));
+                    } else {
+                        // Fallback: copy the visible text
+                        copyToClipboard(li.querySelector('span:last-child').textContent.trim());
+                    }
+                });
+                // ******************************************************
+                
+                cardResults.appendChild(li);
+            }
+            
+            if (quantity > maxDemoCount) {
+                const li = document.createElement('li');
+                li.style.color = '#FFD700';
+                li.textContent = `... and ${quantity - maxDemoCount} more (Demo limit of ${maxDemoCount} reached)`;
+                cardResults.appendChild(li);
+            }
+        });
+    </script>
+
+</body>
+</html>
